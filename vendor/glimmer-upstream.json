@@ -3,5 +3,5 @@
   "release": "1.0.0-alpha20",
   "source": "https://dl.google.com/dl/android/maven2/androidx/xr/glimmer/glimmer/1.0.0-alpha20/glimmer-1.0.0-alpha20-sources.jar",
   "sha256": "d920d3900f83c76d3d3f1759d70f0ccd9b41db59b061a84c862a355c6b664250",
-  "portRevision": 1
+  "portRevision": 2
 }

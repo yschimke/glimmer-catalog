@@ -48,6 +48,6 @@ repositories {
 }
 
 dependencies {
-  implementation("ee.schimke.glimmercmp:glimmer:1.0.0-alpha20-cmp01")
+  implementation("ee.schimke.glimmercmp:glimmer:1.0.0-alpha20-cmp02")
 }
 ```
