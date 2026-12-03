@@ -1,7 +1,7 @@
 {
   "$comment": "The port is imported from the release's published sources jar, not androidx-main. Published CMP versions are <release>-cmp<portRevision> and immutable.",
-  "release": "1.0.0-alpha20",
-  "source": "https://dl.google.com/dl/android/maven2/androidx/xr/glimmer/glimmer/1.0.0-alpha20/glimmer-1.0.0-alpha20-sources.jar",
-  "sha256": "d920d3900f83c76d3d3f1759d70f0ccd9b41db59b061a84c862a355c6b664250",
-  "portRevision": 2
+  "release": "1.0.0-alpha23",
+  "source": "https://dl.google.com/dl/android/maven2/androidx/xr/glimmer/glimmer/1.0.0-alpha23/glimmer-1.0.0-alpha23-sources.jar",
+  "sha256": "50a56d81e9ffb54e9543b1367a6227164e26a943b970a459f9a34274cf183531",
+  "portRevision": 1
 }

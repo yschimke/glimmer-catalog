@@ -17,12 +17,7 @@
 package androidx.xr.glimmer
 
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.AnimationSpec
 import androidx.compose.animation.core.AnimationVector1D
-import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.LinearOutSlowInEasing
-import androidx.compose.animation.core.spring
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.interaction.FocusInteraction
 import androidx.compose.foundation.interaction.Interaction
 import androidx.compose.foundation.interaction.InteractionSource
@@ -32,10 +27,11 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Outline
@@ -45,19 +41,30 @@ import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.drawOutline
 import androidx.compose.ui.graphics.drawscope.ContentDrawScope
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.layer.GraphicsLayer
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.layout.layout
-import androidx.compose.ui.node.DelegatingNode
 import androidx.compose.ui.node.DrawModifierNode
 import androidx.compose.ui.node.ModifierNodeElement
 import androidx.compose.ui.node.invalidateDraw
 import androidx.compose.ui.node.requireGraphicsContext
 import androidx.compose.ui.platform.InspectorInfo
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.lerp
+import androidx.xr.glimmer.internal.BorderShader
+import androidx.xr.glimmer.internal.SurfaceAnimationAmbientDelayMillis
+import androidx.xr.glimmer.internal.SurfaceAnimationAmbientEnterExit
+import androidx.xr.glimmer.internal.SurfaceAnimationAmbientInitialDelayMillis
+import androidx.xr.glimmer.internal.SurfaceAnimationFocusedEnter
+import androidx.xr.glimmer.internal.SurfaceAnimationFocusedExit
+import androidx.xr.glimmer.internal.SurfaceAnimationPressedEnter
+import androidx.xr.glimmer.internal.SurfaceAnimationPressedExit
+import androidx.xr.glimmer.internal.SurfaceAnimationPressedMinimumDurationMillis
+import androidx.xr.glimmer.internal.SurfaceDisabledOverlayColor
+import androidx.xr.glimmer.internal.SurfaceFocusedColorTone
 import androidx.xr.glimmer.internal.color.withTone
+import androidx.xr.glimmer.internal.surfacePressedOverlayColor
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -113,7 +120,7 @@ import kotlinx.coroutines.launch
  *   suitable for a surface background.
  * @param focusedColor the background [Color] for this surface when focused. When providing a custom
  *   color, ensure it is suitable for a focused surface background or use
- *   [SurfaceDefaults.focusedColor] to adapt it.
+ *   [SurfaceDefaults.calculateFocusedColor] to adapt it.
  * @param contentColor the [Color] for content inside this surface
  * @param focusedContentColor the [Color] for content inside this surface when focused
  * @param depthEffect the [SurfaceDepthEffect] for this surface, representing the [DepthEffect]
@@ -128,7 +135,7 @@ public fun Modifier.surface(
     enabled: Boolean = true,
     shape: Shape = GlimmerTheme.shapes.medium,
     color: Color = GlimmerTheme.colors.surface,
-    focusedColor: Color = SurfaceDefaults.focusedColor(color),
+    focusedColor: Color = SurfaceDefaults.calculateFocusedColor(color),
     contentColor: Color = calculateContentColor(color),
     focusedContentColor: Color = calculateContentColor(focusedColor),
     depthEffect: SurfaceDepthEffect? = null,
@@ -150,19 +157,15 @@ public fun Modifier.surface(
 
 /** Contains default values used by [surface]. */
 public object SurfaceDefaults {
-
     /**
-     * Returns the focused background [Color] for a surface derived from the provided [baseColor].
+     * Derives a color suitable for use as a focused background color from the provided [seedColor].
      *
-     * Adjusts the provided [baseColor] so that it is suitable for use as a focused surface
-     * background.
-     *
-     * @param baseColor the base [Color] of the surface
-     * @return the focused surface background [Color], adjusted to improve content contrast
+     * @param seedColor the base [Color] from which the focused surface color will be derived
+     * @return a color to be used as the focused surface background [Color], adjusted to improve
+     *   content contrast
      */
-    @Composable
-    public fun focusedColor(baseColor: Color = GlimmerTheme.colors.surface): Color =
-        baseColor.withTone(newTone = FocusedSurfaceColorTone)
+    public fun calculateFocusedColor(seedColor: Color): Color =
+        seedColor.withTone(newTone = SurfaceFocusedColorTone)
 }
 
 /**
@@ -278,7 +281,7 @@ private class SurfaceNode(
     private var focusedContentColor: Color,
     private var shape: Shape,
     private var interactionSource: InteractionSource?,
-) : DrawModifierNode, DelegatingNode() {
+) : Modifier.Node(), DrawModifierNode, ContentColorProviderNode {
 
     override val shouldAutoInvalidate = false
 
@@ -287,10 +290,10 @@ private class SurfaceNode(
             if (field != value) {
                 field = value
                 if (value) {
-                    contentColorNode.update(focusedContentColor)
+                    currentContentColor = focusedContentColor
                     startFocusAnimation()
                 } else {
-                    contentColorNode.update(contentColor)
+                    currentContentColor = contentColor
                     stopFocusAnimation()
                 }
                 // No need to invalidate the border cache - we build it ahead of time to account for
@@ -300,7 +303,8 @@ private class SurfaceNode(
             }
         }
 
-    private val contentColorNode = delegate(ContentColorProviderNode(contentColor))
+    override var currentContentColor: Color by mutableStateOf(contentColor)
+        private set
 
     // Cache borders and highlight for unfocused and focused states. This means we
     // can avoid recreating these for a given surface, if the border and shape never
@@ -313,10 +317,7 @@ private class SurfaceNode(
     // make sure that the highlight area fully matches the underlying border, to
     // avoid inconsistent areas of coverage due to the transparency of the
     // highlight.
-    private var borderLogic: BorderLogic? = null
-
     private var borderLayer: GraphicsLayer? = null
-    private var borderLayerProvider: (() -> GraphicsLayer)? = null
 
     private var interactionCollectionJob: Job? = null
     private var ambientMotionJob: Job? = null
@@ -369,11 +370,11 @@ private class SurfaceNode(
         }
         if (this.contentColor != contentColor) {
             this.contentColor = contentColor
-            if (!isFocused) contentColorNode.update(contentColor)
+            if (!isFocused) currentContentColor = contentColor
         }
         if (this.focusedContentColor != focusedContentColor) {
             this.focusedContentColor = focusedContentColor
-            if (isFocused) contentColorNode.update(focusedContentColor)
+            if (isFocused) currentContentColor = focusedContentColor
         }
         if (this.shape != shape) {
             this.shape = shape
@@ -400,17 +401,17 @@ private class SurfaceNode(
 
                     minimumPressDuration =
                         coroutineScope.launch(start = CoroutineStart.UNDISPATCHED) {
-                            delay(PressedMinimumDurationMillis)
+                            delay(SurfaceAnimationPressedMinimumDurationMillis)
                         }
                     coroutineScope.launch(start = CoroutineStart.UNDISPATCHED) {
-                        _pressedProgress?.animateTo(1f, PressedEnterAnimationSpec)
+                        _pressedProgress?.animateTo(1f, SurfaceAnimationPressedEnter)
                     }
                 } else {
                     _pressedProgress?.let { progress ->
                         pressReleaseAnimation =
                             coroutineScope.launch(start = CoroutineStart.UNDISPATCHED) {
                                 minimumPressDuration?.join()
-                                progress.animateTo(0f, PressedExitAnimationSpec)
+                                progress.animateTo(0f, SurfaceAnimationPressedExit)
                             }
                     }
                 }
@@ -448,21 +449,24 @@ private class SurfaceNode(
         _ambientProgress = _ambientProgress ?: Animatable(0f)
 
         coroutineScope.launch(start = CoroutineStart.UNDISPATCHED) {
-            _focusProgress?.animateTo(targetValue = 1f, animationSpec = FocusedEnterAnimationSpec)
+            _focusProgress?.animateTo(
+                targetValue = 1f,
+                animationSpec = SurfaceAnimationFocusedEnter,
+            )
         }
 
         ambientMotionJob?.cancel()
         ambientMotionJob =
             coroutineScope.launch(start = CoroutineStart.UNDISPATCHED) {
                 // Delay after focus enter starts
-                delay(AmbientInitialDelayMillis)
+                delay(SurfaceAnimationAmbientInitialDelayMillis)
                 while (isActive) {
                     _ambientProgress?.animateTo(
                         targetValue = 1f,
-                        animationSpec = AmbientAnimationSpec,
+                        animationSpec = SurfaceAnimationAmbientEnterExit,
                     )
                     _ambientProgress?.snapTo(0f)
-                    delay(AmbientDelayMillis)
+                    delay(SurfaceAnimationAmbientDelayMillis)
                 }
             }
     }
@@ -472,11 +476,17 @@ private class SurfaceNode(
         ambientMotionJob = null
 
         coroutineScope.launch(start = CoroutineStart.UNDISPATCHED) {
-            _ambientProgress?.animateTo(targetValue = 0f, animationSpec = FocusedExitAnimationSpec)
+            _ambientProgress?.animateTo(
+                targetValue = 0f,
+                animationSpec = SurfaceAnimationFocusedExit,
+            )
         }
 
         coroutineScope.launch(start = CoroutineStart.UNDISPATCHED) {
-            _focusProgress?.animateTo(targetValue = 0f, animationSpec = FocusedExitAnimationSpec)
+            _focusProgress?.animateTo(
+                targetValue = 0f,
+                animationSpec = SurfaceAnimationFocusedExit,
+            )
         }
     }
 
@@ -493,7 +503,7 @@ private class SurfaceNode(
         drawContent()
 
         if (!enabled) {
-            drawOutline(outline, color = DisabledOverlayColor)
+            drawOutline(outline, color = SurfaceDisabledOverlayColor)
         }
     }
 
@@ -508,39 +518,32 @@ private class SurfaceNode(
         // Pressed overlay transition: #FFFFFF with 16% opacity when pressed
         val compositeBackground =
             if (pressedProgress > 0f) {
-                val pressedOverlayColor =
-                    PressedOverlayColor.copy(alpha = PressedOverlayAlpha * pressedProgress)
-                pressedOverlayColor.compositeOver(backgroundColor)
+                surfacePressedOverlayColor(pressedProgress).compositeOver(backgroundColor)
             } else {
                 backgroundColor
             }
 
         drawOutline(outline, color = compositeBackground)
 
-        val borderLogic = borderLogic ?: BorderLogic().also { borderLogic = it }
-        val borderLayerProvider =
-            borderLayerProvider
-                ?: {
-                    borderLayer
-                        ?: requireGraphicsContext().createGraphicsLayer().also {
-                            borderLayer = it
-                        }
-                }
-                    .also { borderLayerProvider = it }
-        val borderColor = lerp(DefaultSolidBorderIdleColor, focusedBorderColor1, focusProgress)
+        val borderColor =
+            lerp(BorderShader.DefaultSolidBorderIdleColor, focusedBorderColor1, focusProgress)
 
-        borderLogic.drawBorder(
-            this,
-            calculateSolidBorderWidth(),
-            SolidColor(borderColor),
-            borderLayerProvider,
-            outline,
+        // CMP-PORT: androidx.compose.foundation.BorderRenderer is not yet in Compose Multiplatform
+        // 1.13.0; draw the solid border directly with Stroke.
+        drawOutline(
+            outline = outline,
+            brush = SolidColor(borderColor),
+            style = Stroke(width = calculateSolidBorderWidth().toPx()),
         )
     }
 
     /** Calculates the solid border width. */
     private fun DrawScope.calculateSolidBorderWidth(): Dp =
-        lerp(DefaultSurfaceBorderWidth, FocusedSurfaceBorderWidth, this@SurfaceNode.focusProgress)
+        lerp(
+            BorderShader.DefaultSurfaceBorderWidth,
+            BorderShader.FocusedSurfaceBorderWidth,
+            this@SurfaceNode.focusProgress,
+        )
 
     override fun onDetach() {
         _focusProgress = null
@@ -551,7 +554,6 @@ private class SurfaceNode(
 
         val gContext = requireGraphicsContext()
 
-        borderLayerProvider = null
         borderLayer?.let {
             gContext.releaseGraphicsLayer(it)
             borderLayer = null
@@ -591,12 +593,12 @@ private fun Modifier.surfaceDepthEffect(
                 when (interaction) {
                     is FocusInteraction.Focus ->
                         launch(start = CoroutineStart.UNDISPATCHED) {
-                            focusedProgress.animateTo(1f, FocusedEnterAnimationSpec)
+                            focusedProgress.animateTo(1f, SurfaceAnimationFocusedEnter)
                         }
 
                     is FocusInteraction.Unfocus ->
                         launch(start = CoroutineStart.UNDISPATCHED) {
-                            focusedProgress.animateTo(0f, FocusedExitAnimationSpec)
+                            focusedProgress.animateTo(0f, SurfaceAnimationFocusedExit)
                         }
                 }
             }
@@ -614,41 +616,3 @@ private fun Modifier.surfaceDepthEffect(
             progress = { focusedProgress.value },
         )
 }
-
-private const val SurfaceColorTone = 20f
-private const val FocusedSurfaceColorTone = 34f
-
-/** Default border width for a [surface]. */
-private val DefaultSurfaceBorderWidth = 1.5.dp
-
-/** Focused border width for a [surface]. */
-private val FocusedSurfaceBorderWidth = 2.dp
-
-private val DefaultSolidBorderIdleColor = Color(0.25f, 0.25f, 0.25f, 0.5f)
-
-/** Enter animation for focus highlight and depth effect */
-private val FocusedEnterAnimationSpec: AnimationSpec<Float> =
-    tween(durationMillis = 800, easing = LinearOutSlowInEasing)
-
-/** Exit animation for focus highlight and depth effect */
-private val FocusedExitAnimationSpec: AnimationSpec<Float> =
-    tween(durationMillis = 500, easing = LinearOutSlowInEasing)
-
-private val AmbientAnimationSpec: AnimationSpec<Float> =
-    tween(durationMillis = 2000, easing = LinearEasing)
-
-private const val AmbientInitialDelayMillis = 1800L
-private const val AmbientDelayMillis = 4000L
-
-internal val DisabledOverlayColor = Color(0x8F191919)
-
-private val PressedOverlayColor = Color.White
-private const val PressedOverlayAlpha = 0.16f
-
-private val PressedEnterAnimationSpec: AnimationSpec<Float> =
-    spring(dampingRatio = 0.84f, stiffness = 8000f)
-
-private val PressedExitAnimationSpec: AnimationSpec<Float> =
-    spring(dampingRatio = 0.85f, stiffness = 50f)
-
-private const val PressedMinimumDurationMillis = 300L
