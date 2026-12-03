@@ -519,6 +519,31 @@
       ]
     },
     {
+      "name": "LinearProgressIndicator",
+      "components": [
+        {
+          "componentId": "LinearProgressIndicator/LinearProgressIndicatorSample",
+          "preview": "LinearProgressIndicatorPreview",
+          "caption": "`LinearProgressIndicatorSample` — the sample upstream's own `@Preview` renders."
+        },
+        {
+          "componentId": "LinearProgressIndicator/IndeterminateLinearProgressIndicatorSample",
+          "preview": "IndeterminateLinearProgressIndicatorPreview",
+          "caption": "`IndeterminateLinearProgressIndicatorSample` — the sample upstream's own `@Preview` renders."
+        },
+        {
+          "componentId": "LinearProgressIndicator/LinearWavyProgressIndicatorSample",
+          "preview": "LinearWavyProgressIndicatorPreview",
+          "caption": "`LinearWavyProgressIndicatorSample` — the sample upstream's own `@Preview` renders."
+        },
+        {
+          "componentId": "LinearProgressIndicator/IndeterminateLinearWavyProgressIndicatorSample",
+          "preview": "IndeterminateLinearWavyProgressIndicatorPreview",
+          "caption": "`IndeterminateLinearWavyProgressIndicatorSample` — the sample upstream's own `@Preview` renders."
+        }
+      ]
+    },
+    {
       "name": "ListItem",
       "components": [
         {

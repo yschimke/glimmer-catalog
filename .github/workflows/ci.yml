@@ -19,7 +19,7 @@ jobs:
           cache-read-only: ${{ github.event_name == 'pull_request' }}
       - name: Install Android 37.0
         run: >-
-          "${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-37.0'
+          "${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-37.2'
       - name: Compile, discover, and test
         run: |
           ./gradlew --stacktrace \

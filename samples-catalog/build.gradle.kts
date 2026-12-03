@@ -33,7 +33,7 @@ composePreview {
 android {
   namespace = "ee.schimke.m3catalog.glimmersamples"
   // glimmer's AAR metadata says `minCompileSdk=37`.
-  compileSdk = 37
+  compileSdk { version = release(37) { minorApiLevel = 2 } }
   defaultConfig { minSdk = 24 }
 
   buildFeatures { compose = true }

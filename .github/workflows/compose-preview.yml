@@ -43,7 +43,7 @@ jobs:
           cache-read-only: 'true'
       - name: Install Android 37.0
         run: >-
-          "${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-37.0'
+          "${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-37.2'
       - uses: yschimke/compose-ai-tools/.github/actions/apply@v2.68.6
         with:
           artifact-repository: yschimke/glimmer-catalog-out
@@ -87,7 +87,7 @@ jobs:
           cache-read-only: 'false'
       - name: Install Android 37.0
         run: >-
-          "${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-37.0'
+          "${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-37.2'
       - uses: yschimke/compose-ai-tools/.github/actions/apply@v2.68.6
         with:
           artifact-repository: yschimke/glimmer-catalog-out
