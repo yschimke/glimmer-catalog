@@ -17,6 +17,7 @@ const changed = new Set([
   "androidx/xr/glimmer/IconMarker.kt",
   "androidx/xr/glimmer/IndirectPointerGesture.kt",
   "androidx/xr/glimmer/Surface.kt",
+  "androidx/xr/glimmer/internal/SurfaceHelpers.kt",
   "androidx/xr/glimmer/internal/color/HctUtils.kt",
   "androidx/xr/glimmer/list/GlimmerLazyListAutoFocusState.kt",
   "androidx/xr/glimmer/pager/GlimmerPagerAutoFocus.kt",
