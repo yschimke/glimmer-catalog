@@ -4,13 +4,13 @@
   "libraries": [
     {
       "name": "glimmer",
-      "ref": "5f6f0db33b443805f9f79853c3e89dd34e2db9d8",
-      "refDescription": "androidx-main on 2026-10-09 (`Introduce focused colors for ToggleButton`), matching glimmer 1.0.0-alpha22 (before `calculateFocusedColor` in 09ab114ee1). Includes non-focusable Card and focused colors for Button, IconToggleButton, and ToggleButton.",
+      "ref": "01befd5603667fd7cf23e45e47b73c45e0022d94",
+      "refDescription": "androidx-main on 2026-11-18 (`Introduce LinearProgressIndicators in Glimmer`), matching glimmer 1.0.0-alpha23.",
       "paths": [
         "xr/glimmer/glimmer/samples/src/main/java/androidx/xr/glimmer/samples"
       ],
       "artifactCoordinates": "androidx.xr.glimmer:glimmer",
-      "artifactVersion": "1.0.0-alpha22"
+      "artifactVersion": "1.0.0-alpha23"
     }
   ]
 }

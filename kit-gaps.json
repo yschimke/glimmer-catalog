@@ -29,16 +29,14 @@
   "library": {
     "coordinate": "androidx.xr.glimmer:glimmer",
     "versionRef": "glimmer",
-    "version": "1.0.0-alpha22",
+    "version": "1.0.0-alpha23",
     "$comment": [
       "The API surface every `api-gap` below was read from. `version` must equal the",
       "`glimmer` entry in gradle/libs.versions.toml; Renovate owns that pin, so the day it",
       "moves this file fails until somebody re-reads the AAR.",
       "",
       "Read from the published AAR's classes, not from documentation. `components` below is",
-      "that surface: every public component composable alpha20 exports. 1.0.0-alpha20 is",
-      "also the newest version the androidx maven repository publishes, so `none published",
-      "yet` in a declaration means exactly that, not `not in the version we happen to pin`.",
+      "that surface: every public component composable alpha23 exports.",
       "",
       "Each entry is either INVOKED by a sticker in catalog/src/main/kotlin or named",
       "in a declaration's `apis`. That is the completeness statement #414 asked for, and it",
@@ -61,6 +59,8 @@
       "IconToggleButton",
       "ImageCard",
       "LeadingImageCard",
+      "LinearProgressIndicator",
+      "LinearWavyProgressIndicator",
       "ListItem",
       "Text",
       "TitleChip",
@@ -88,17 +88,18 @@
       "issue": 431,
       "kitNodes": ["40000036:1823"],
       "reason": "The kit's Entity set covers avatar, contained icon, monogram, adaptive product, image, app, system and progress presentations at several sizes. Glimmer publishes no Entity composable; `Icon` is one content primitive that an Entity would contain, not an implementation of it. Mapping `Icon` to this set would break the exact named-API rule and make the render claim to depict a component it never invokes.",
-      "evidence": "alpha20's AAR exports IconKt.Icon and no Entity of any kind. `IconSamples.kt` stays a sample in `samples-catalog`, which is upstream's preview rather than a mapped component; bare Icon has no kit node of its own either.",
+      "evidence": "alpha23's AAR exports IconKt.Icon and no Entity of any kind. `IconSamples.kt` stays a sample in `samples-catalog`, which is upstream's preview rather than a mapped component; bare Icon has no kit node of its own either.",
       "closesWhen": "Glimmer publishes an Entity composable, or the kit publishes an Icon set."
     },
     {
       "id": "ProgressIndicator",
       "kind": "api-gap",
       "issue": 433,
+      "apis": ["LinearProgressIndicator", "LinearWavyProgressIndicator"],
       "kitNodes": ["40000116:7798", "40000116:8540", "40000116:7840", "40000116:8038"],
-      "reason": "Four published progress component sets under the kit's Progress indicator frame (40000116:7000), with no Glimmer API to invoke. Rebuilding them from lower-level drawing primitives would put a replica in the inventory that tests nothing the library ships.",
-      "evidence": "alpha20's AAR exports no progress-indicator composable — no ProgressIndicator, no LinearProgressIndicator, no CircularProgressIndicator — and 1.0.0-alpha20 is the newest version androidx publishes, so no release exposes these yet.",
-      "closesWhen": "A Glimmer release exposes the progress APIs. Each set then lands in its own PR, with its variant axes folded behind the default sticker and the set added to figma-kit-index.json with strict map coverage."
+      "reason": "Four published progress component sets under the kit's Progress indicator frame (40000116:7000). LinearProgressIndicator and LinearWavyProgressIndicator landed in alpha23 (rendered in samples-catalog, awaiting mapped sticker PRs); CircularProgressIndicator is still absent.",
+      "evidence": "alpha23's AAR exports LinearProgressIndicator and LinearWavyProgressIndicator (samples in LinearProgressIndicatorSamples.kt) and no CircularProgressIndicator yet.",
+      "closesWhen": "Mapped stickers land for LinearProgressIndicator / LinearWavyProgressIndicator and a Glimmer release exposes the circular progress APIs."
     },
     {
       "id": "GlimmerLazyList",
