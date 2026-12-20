@@ -1,13 +1,13 @@
 # Vendored Glimmer, ported to Compose Multiplatform
 
 AndroidX publishes `androidx.xr.glimmer:glimmer` as an Android AAR only. This directory carries the
-same alpha23 sources compiled for Compose Multiplatform JVM and Wasm.
+same alpha24 sources compiled for Compose Multiplatform JVM and Wasm.
 
 ## Pin
 
 [`glimmer-upstream.json`](glimmer-upstream.json) pins the release's published `-sources.jar` by URL
 and SHA-256. The Kotlin under `src/commonMain` is imported from that archive before the portability
-edits below, so this is the released alpha23 source rather than a nearby `androidx-main` snapshot.
+edits below, so this is the released alpha24 source rather than a nearby `androidx-main` snapshot.
 
 Published versions are `<release>-cmp<portRevision>` and immutable. Increase `portRevision` for
 changed published bytes without a new upstream release.

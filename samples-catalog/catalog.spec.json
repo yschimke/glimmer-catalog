@@ -369,6 +369,31 @@
       ]
     },
     {
+      "name": "CircularProgressIndicator",
+      "components": [
+        {
+          "componentId": "CircularProgressIndicator/CircularProgressIndicatorSample",
+          "preview": "CircularProgressIndicatorPreview",
+          "caption": "`CircularProgressIndicatorSample` — the sample upstream's own `@Preview` renders."
+        },
+        {
+          "componentId": "CircularProgressIndicator/IndeterminateCircularProgressIndicatorSample",
+          "preview": "IndeterminateCircularProgressIndicatorPreview",
+          "caption": "`IndeterminateCircularProgressIndicatorSample` — the sample upstream's own `@Preview` renders."
+        },
+        {
+          "componentId": "CircularProgressIndicator/CircularWavyProgressIndicatorSample",
+          "preview": "CircularWavyProgressIndicatorPreview",
+          "caption": "`CircularWavyProgressIndicatorSample` — the sample upstream's own `@Preview` renders."
+        },
+        {
+          "componentId": "CircularProgressIndicator/IndeterminateCircularWavyProgressIndicatorSample",
+          "preview": "IndeterminateCircularWavyProgressIndicatorPreview",
+          "caption": "`IndeterminateCircularWavyProgressIndicatorSample` — the sample upstream's own `@Preview` renders."
+        }
+      ]
+    },
+    {
       "name": "Colors",
       "components": [
         {

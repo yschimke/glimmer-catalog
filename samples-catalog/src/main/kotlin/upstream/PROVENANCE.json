@@ -4,15 +4,15 @@
   "libraries": [
     {
       "name": "glimmer",
-      "ref": "01befd5603667fd7cf23e45e47b73c45e0022d94",
+      "ref": "1833ac0a87294d4f9093403b27cb95b3c3ea1047",
       "paths": [
         "xr/glimmer/glimmer/samples/src/main/java/androidx/xr/glimmer/samples"
       ],
-      "artifact": "androidx.xr.glimmer:glimmer:1.0.0-alpha23",
-      "files": 22
+      "artifact": "androidx.xr.glimmer:glimmer:1.0.0-alpha24",
+      "files": 23
     }
   ],
-  "files": 22,
+  "files": 23,
   "quarantined": [],
   "patches": [
     "0001-samples-type-in-google-sans-flex.patch"

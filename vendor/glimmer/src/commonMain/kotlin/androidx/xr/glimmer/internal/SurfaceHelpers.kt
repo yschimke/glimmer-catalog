@@ -41,21 +41,19 @@ internal val SurfaceAnimationPressedEnter = spring<Float>(dampingRatio = 0.84f, 
 internal val SurfaceAnimationPressedExit = spring<Float>(dampingRatio = 0.85f, stiffness = 50f)
 internal const val SurfaceAnimationPressedMinimumDurationMillis = 300L
 
-internal const val SurfaceFocusedColorTone = 34f
+internal val SurfaceFocusedColorTone = 34f
 internal val SurfaceDisabledOverlayColor = Color(0x8F191919)
 
 /** Returns the overlay color that should be used when a press is at [pressedProgress]. */
 internal fun surfacePressedOverlayColor(pressedProgress: Float) =
     Color.White.copy(alpha = 0.16f * pressedProgress)
 
-// CMP-PORT: Android RuntimeShader/AGSL helpers have no common Compose equivalent. Retain the
-// portable border constants used by SurfaceNode's solid fallback path.
-internal object BorderShader {
-    /** Default border width for a [surface]. */
-    internal val DefaultSurfaceBorderWidth = 1.5.dp
+// CMP-PORT: Android RuntimeShader/AGSL helpers (`SurfaceShaders`) have no common Compose
+// equivalent. Retain the portable border constants used by SurfaceNode's solid fallback path.
+/** Default border width for a [surface]. */
+internal val DefaultSurfaceBorderWidth = 1.5.dp
 
-    /** Focused border width for a [surface]. */
-    internal val FocusedSurfaceBorderWidth = 2.dp
+/** Focused border width for a [surface]. */
+internal val FocusedSurfaceBorderWidth = 2.dp
 
-    internal val DefaultSolidBorderIdleColor = Color(0.25f, 0.25f, 0.25f, 0.5f)
-}
+internal val DefaultSolidBorderIdleColor = Color(0.25f, 0.25f, 0.25f, 0.5f)
