@@ -32,7 +32,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Outline
 import androidx.compose.ui.graphics.Shape
@@ -42,17 +41,17 @@ import androidx.compose.ui.graphics.drawOutline
 import androidx.compose.ui.graphics.drawscope.ContentDrawScope
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.layer.GraphicsLayer
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.node.DrawModifierNode
 import androidx.compose.ui.node.ModifierNodeElement
 import androidx.compose.ui.node.invalidateDraw
-import androidx.compose.ui.node.requireGraphicsContext
 import androidx.compose.ui.platform.InspectorInfo
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.lerp
-import androidx.xr.glimmer.internal.BorderShader
+import androidx.xr.glimmer.internal.DefaultSolidBorderIdleColor
+import androidx.xr.glimmer.internal.DefaultSurfaceBorderWidth
+import androidx.xr.glimmer.internal.FocusedSurfaceBorderWidth
 import androidx.xr.glimmer.internal.SurfaceAnimationAmbientDelayMillis
 import androidx.xr.glimmer.internal.SurfaceAnimationAmbientEnterExit
 import androidx.xr.glimmer.internal.SurfaceAnimationAmbientInitialDelayMillis
@@ -317,7 +316,6 @@ private class SurfaceNode(
     // make sure that the highlight area fully matches the underlying border, to
     // avoid inconsistent areas of coverage due to the transparency of the
     // highlight.
-    private var borderLayer: GraphicsLayer? = null
 
     private var interactionCollectionJob: Job? = null
     private var ambientMotionJob: Job? = null
@@ -507,7 +505,10 @@ private class SurfaceNode(
         }
     }
 
-    /** Draws background, pressed overlay, and the portable solid border. */
+    /**
+     * Draws background, pressed overlay, and solid border for devices below API 33
+     * ([Build.VERSION_CODES.TIRAMISU]).
+     */
     private fun DrawScope.drawBackgroundAndBorder(
         outline: Outline,
         focusProgress: Float,
@@ -525,24 +526,23 @@ private class SurfaceNode(
 
         drawOutline(outline, color = compositeBackground)
 
-        val borderColor =
-            lerp(BorderShader.DefaultSolidBorderIdleColor, focusedBorderColor1, focusProgress)
+        val borderColor = lerp(DefaultSolidBorderIdleColor, focusedBorderColor1, focusProgress)
 
         // CMP-PORT: androidx.compose.foundation.BorderRenderer is not yet in Compose Multiplatform
         // 1.13.0; draw the solid border directly with Stroke.
         drawOutline(
             outline = outline,
             brush = SolidColor(borderColor),
-            style = Stroke(width = calculateSolidBorderWidth().toPx()),
+            style = Stroke(width = calculateSolidBorderWidth(focusProgress).toPx()),
         )
     }
 
-    /** Calculates the solid border width. */
-    private fun DrawScope.calculateSolidBorderWidth(): Dp =
+    /** Calculates solid border width for devices below API 33 ([Build.VERSION_CODES.TIRAMISU]). */
+    private fun calculateSolidBorderWidth(focusProgress: Float): Dp =
         lerp(
-            BorderShader.DefaultSurfaceBorderWidth,
-            BorderShader.FocusedSurfaceBorderWidth,
-            this@SurfaceNode.focusProgress,
+            DefaultSurfaceBorderWidth,
+            FocusedSurfaceBorderWidth,
+            focusProgress,
         )
 
     override fun onDetach() {
@@ -552,12 +552,6 @@ private class SurfaceNode(
         ambientMotionJob?.cancel()
         ambientMotionJob = null
 
-        val gContext = requireGraphicsContext()
-
-        borderLayer?.let {
-            gContext.releaseGraphicsLayer(it)
-            borderLayer = null
-        }
     }
 
     private fun updateFocusedBorderColors(focusedColor: Color) {

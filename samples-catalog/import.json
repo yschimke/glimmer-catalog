@@ -4,13 +4,13 @@
   "libraries": [
     {
       "name": "glimmer",
-      "ref": "01befd5603667fd7cf23e45e47b73c45e0022d94",
-      "refDescription": "androidx-main on 2026-11-18 (`Introduce LinearProgressIndicators in Glimmer`), matching glimmer 1.0.0-alpha23.",
+      "ref": "1833ac0a87294d4f9093403b27cb95b3c3ea1047",
+      "refDescription": "androidx-main on 2026-12-01 (`Introduce CircularProgressIndicators in Glimmer`), matching glimmer 1.0.0-alpha24.",
       "paths": [
         "xr/glimmer/glimmer/samples/src/main/java/androidx/xr/glimmer/samples"
       ],
       "artifactCoordinates": "androidx.xr.glimmer:glimmer",
-      "artifactVersion": "1.0.0-alpha23"
+      "artifactVersion": "1.0.0-alpha24"
     }
   ]
 }

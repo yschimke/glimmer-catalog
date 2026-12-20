@@ -8,6 +8,7 @@ plugins {
 }
 
 kotlin {
+  compilerOptions { freeCompilerArgs.add("-XXLanguage:+UnnamedLocalVariables") }
   jvm { compilerOptions { jvmTarget.set(JvmTarget.JVM_17) } }
   wasmJs { browser() }
 
@@ -18,6 +19,7 @@ kotlin {
       api(libs.compose.foundation)
       api(libs.compose.animation)
       api(libs.androidx.annotation)
+      implementation(libs.androidx.graphics.shapes)
     }
     commonTest.dependencies { implementation(libs.kotlin.test) }
   }
@@ -27,7 +29,7 @@ publishing {
   publications.withType<MavenPublication>().configureEach {
     pom {
       name.set("Compose Glimmer for Compose Multiplatform")
-      description.set("AndroidX Glimmer 1.0.0-alpha20 ported to Compose Multiplatform")
+      description.set("AndroidX Glimmer 1.0.0-alpha24 ported to Compose Multiplatform")
       url.set("https://github.com/yschimke/glimmer-catalog/tree/main/vendor")
       licenses {
         license {
