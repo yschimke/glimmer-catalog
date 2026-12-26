@@ -40,6 +40,9 @@ jobs:
           persist-credentials: false
       - uses: ./.github/actions/setup
         with:
+          coo-maven-url: ${{ vars.COO_MAVEN_URL }}
+          coo-maven-user: ${{ vars.COO_MAVEN_USER }}
+          coo-maven-token: ${{ secrets.COO_MAVEN_TOKEN }}
           cache-read-only: 'true'
       - name: Install Android 37.0
         run: >-
@@ -84,6 +87,9 @@ jobs:
           persist-credentials: false
       - uses: ./.github/actions/setup
         with:
+          coo-maven-url: ${{ vars.COO_MAVEN_URL }}
+          coo-maven-user: ${{ vars.COO_MAVEN_USER }}
+          coo-maven-token: ${{ secrets.COO_MAVEN_TOKEN }}
           cache-read-only: 'false'
       - name: Install Android 37.0
         run: >-
